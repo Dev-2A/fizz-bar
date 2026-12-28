@@ -1,0 +1,36 @@
+{
+  "name": "fizz-bar",
+  "displayName": "Fizz Bar",
+  "description": "타이핑하면 상태 표시줄의 콜라 컵이 차올라요",
+  "version": "0.0.1",
+  "publisher": "Dev-2A",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dev-2A/fizz-bar.git"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.100.0",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -10,7 +10,7 @@
     "url": "https://github.com/Dev-2A/fizz-bar.git"
   },
   "engines": {
-    "vscode": "^1.105.0"
+    "vscode": "^1.100.0"
   },
   "categories": [
     "Other"
@@ -19,7 +19,75 @@
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
+  "contributes": {
+    "icons": {
+      "fizz-bar-cup-0": {
+        "description": "콜라 컵 0/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E000"
+        }
+      },
+      "fizz-bar-cup-1": {
+        "description": "콜라 컵 1/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E001"
+        }
+      },
+      "fizz-bar-cup-2": {
+        "description": "콜라 컵 2/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E002"
+        }
+      },
+      "fizz-bar-cup-3": {
+        "description": "콜라 컵 3/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E003"
+        }
+      },
+      "fizz-bar-cup-4": {
+        "description": "콜라 컵 4/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E004"
+        }
+      },
+      "fizz-bar-cup-5": {
+        "description": "콜라 컵 5/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E005"
+        }
+      },
+      "fizz-bar-cup-6": {
+        "description": "콜라 컵 6/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E006"
+        }
+      },
+      "fizz-bar-cup-7": {
+        "description": "콜라 컵 7/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E007"
+        }
+      },
+      "fizz-bar-cup-8": {
+        "description": "콜라 컵 8/8",
+        "default": {
+          "fontPath": "./assets/fizz-bar.woff",
+          "fontCharacter": "\\E008"
+        }
+      }
+    }
+  },
   "scripts": {
+    "font": "node scripts/build-font.mjs",
     "build": "node esbuild.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
@@ -30,6 +98,8 @@
     "@types/vscode": "~1.100.0",
     "esbuild": "^0.28.2",
     "oxlint": "^1.99.0",
+    "svg2ttf": "^6.1.0",
+    "ttf2woff": "^3.0.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

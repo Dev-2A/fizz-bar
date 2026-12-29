@@ -1,6 +1,7 @@
 // 컵 그림(SVG)을 그리고, 그걸 모아 아이콘 폰트(woff)로 만드는 스크립트.
+// package.json의 아이콘 목록(contributes.icons)도 여기서 같이 채움.
 // 그림을 고쳤을 때만 `npm run font`로 다시 실행하면 됨.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import svg2ttf from "svg2ttf";
 import ttf2woff from "ttf2woff";
 
@@ -30,9 +31,12 @@ const toPath = (points) =>
 /** 폰트는 위쪽이 +y라서 뒤집고, 16칸을 1024 단위로 키움 */
 const toFontPoint = ([x, y]) => [x * 64, ASCENT - y * 64];
 
+/** 콜라가 level만큼 찼을 때의 표면 높이 */
+const surfaceY = (level) => FLOOR_Y + ((FULL_Y - FLOOR_Y) * level) / LEVELS;
+
 /** 컵과 콜라를 한 덩어리로 그림. 콜라 위쪽만 비어 있는 모양 */
 function cup(level) {
-  const surface = FLOOR_Y + ((FULL_Y - FLOOR_Y) * level) / LEVELS;
+  const surface = surfaceY(level);
   const inner = (y) => halfWidth(y) - WALL;
   return [
     [CENTER_X - RIM_HALF, RIM_Y],
@@ -56,13 +60,41 @@ const straw = [
   [7.3, FLOOR_Y + 0.2],
 ];
 
+/** 1칸짜리 네모 거품 */
+const drop = (x, y) => [
+  [x, y],
+  [x + 1, y],
+  [x + 1, y + 1],
+  [x, y + 1],
+];
+
+/** 콜라 속 거품. 꼭짓점을 거꾸로 돌면 그 자리가 뚫림 */
+const hole = (x, y) => drop(x, y).reverse();
+
+/** 표면 위로  튀는 거품과 콜라 속 거품. a와 b를 번갈아 보여주면 보글거림 */
+function bubbles(level, frame) {
+  const top = Math.round(surfaceY(level));
+  const right = (y) => (y < 6 ? 11 : 10); // 빨대를 피하는 자리
+  const shapes =
+    frame === "a"
+      ? [drop(5, top - 2), drop(right(top - 3), top - 3)]
+      : [drop(6, top - 3), drop(right(top - 2), top - 2)];
+
+  if (level >= 3)
+    shapes.push(frame === "a" ? hole(6, top + 2) : hole(5, top + 1));
+  if (level >= 5)
+    shapes.push(frame === "a" ? hole(10, top + 3) : hole(10, top + 4));
+  if (level >= 6)
+    shapes.push(frame === "a" ? hole(5, top + 5) : hole(6, top + 6));
+  return shapes;
+}
+
 mkdirSync("assets/icons", { recursive: true });
 
 const glyphs = [];
-for (let level = 0; level <= LEVELS; level += 1) {
-  const name = `cup-${level}`;
-  const shapes = [cup(level), straw];
+const icons = {};
 
+function addIcon(name, description, code, shapes) {
   // 눈으로 확인할 때 쓰는 SVG
   const path = shapes.map(toPath).join("");
   writeFileSync(
@@ -70,13 +102,37 @@ for (let level = 0; level <= LEVELS; level += 1) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="${path}"/></svg>\n`,
   );
 
+  const hex = code.toString(16).toUpperCase();
   const fontPath = shapes
     .map((points) => toPath(points.map(toFontPoint)))
     .join("");
-  const code = (FIRST_CODE + level).toString(16);
   glyphs.push(
-    `<glyph glyph-name="${name}" unicode="&#x${code};" d="${fontPath}"/>`,
+    `<glyph glyph-name="${name}" unicode="&#x${hex};" d="${fontPath}"/>`,
   );
+  icons[`fizz-bar-${name}`] = {
+    description,
+    default: { fontPath: "./assets/fizz-bar.woff", fontCharacter: `\\${hex}` },
+  };
+}
+
+// 가만히 있는 컵: 빈 컵(0)부터 가득(8)까지
+for (let level = 0; level <= LEVELS; level += 1) {
+  addIcon(`cup-${level}`, `콜라 컵 ${level}/${LEVELS}`, FIRST_CODE + level, [
+    cup(level),
+    straw,
+  ]);
+}
+
+// 거품 나는 컵: 가득 차면 바로 "꺼억"이라 8단계는 필요 없음
+for (const [index, frame] of ["a", "b"].entries()) {
+  for (let level = 0; level < LEVELS; level += 1) {
+    addIcon(
+      `cup-${level}-${frame}`,
+      `콜라 컵 ${level}/${LEVELS} 거품 ${frame}`,
+      FIRST_CODE + 0x10 * (index + 1) + level,
+      [cup(level), straw, ...bubbles(level, frame)],
+    );
+  }
 }
 
 const svgFont = `<svg xmlns="http://www.w3.org/2000/svg"><defs>
@@ -89,4 +145,9 @@ ${glyphs.join("\n")}
 // ts를 고정해서 그림이 같으면 파일도 똑같이 나오게 함
 const ttf = svg2ttf(svgFont, { ts: 0 });
 writeFileSync("assets/fizz-bar.woff", ttf2woff(ttf.buffer));
+
+const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+manifest.contributes.icons = icons;
+writeFileSync("package.json", `${JSON.stringify(manifest, null, 2)}\n`);
+
 console.log(`아이콘 ${glyphs.length}개 → assets/fizz-bar.woff`);

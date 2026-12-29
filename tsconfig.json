@@ -4,7 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2022"],
-    "types": ["vscode"],
+    "types": ["node", "vscode"],
     "resolveJsonModule": true,
     "strict": true,
     "noUnusedLocals": true,

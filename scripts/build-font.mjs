@@ -10,7 +10,7 @@ const FIRST_CODE = 0xe000;
 const ASCENT = 896;
 const DESCENT = 128;
 
-// 16x16 칸 위의 컵 치수. 위가 넓고 아래가 좁은 유리컵
+// 16×16 칸 위의 컵 치수. 위가 넓고 아래가 좁은 유리컵
 const RIM_Y = 3;
 const BASE_Y = 15;
 const RIM_HALF = 5.25;
@@ -50,42 +50,43 @@ function cup(level) {
   ];
 }
 
-/** 컵 위로 나와 꺾이는 빨대. 아래쪽은 바닥까지 이어짐 */
-const straw = [
-  [9.6, 0],
-  [12.5, 0],
-  [12.5, 1],
-  [10.4, 1],
-  [8.3, FLOOR_Y + 0.2],
-  [7.3, FLOOR_Y + 0.2],
-];
+/** 컵 위로 나와 꺾이는 빨대. 콜라에 잠긴 부분은 그리지 않음 */
+function straw(level) {
+  const end = surfaceY(level) + 0.2;
+  return [
+    [9.6, 0],
+    [12.5, 0],
+    [12.5, 1],
+    [10.4, 1],
+    [10.4 - 0.16 * (end - 1), end],
+    [9.6 - 0.16 * end, end],
+  ];
+}
 
-/** 1칸짜리 네모 거품 */
-const drop = (x, y) => [
+/** 네모 거품 */
+const drop = (x, y, size) => [
   [x, y],
-  [x + 1, y],
-  [x + 1, y + 1],
-  [x, y + 1],
+  [x + size, y],
+  [x + size, y + size],
+  [x, y + size],
 ];
 
 /** 콜라 속 거품. 꼭짓점을 거꾸로 돌면 그 자리가 뚫림 */
-const hole = (x, y) => drop(x, y).reverse();
+const hole = (x, y, size) => drop(x, y, size).reverse();
 
-/** 표면 위로  튀는 거품과 콜라 속 거품. a와 b를 번갈아 보여주면 보글거림 */
+/** 표면 위로 튀는 거품과 콜라 속 거품. a와 b를 번갈아 보여주면 보글거림 */
 function bubbles(level, frame) {
+  const isA = frame === "a";
   const top = Math.round(surfaceY(level));
   const right = (y) => (y < 6 ? 11 : 10); // 빨대를 피하는 자리
-  const shapes =
-    frame === "a"
-      ? [drop(5, top - 2), drop(right(top - 3), top - 3)]
-      : [drop(6, top - 3), drop(right(top - 2), top - 2)];
+  const shapes = isA
+    ? [drop(5, top - 2, 1), drop(right(top - 3), top - 3, 1)]
+    : [drop(6, top - 3, 1), drop(right(top - 2), top - 2, 1)];
 
-  if (level >= 3)
-    shapes.push(frame === "a" ? hole(6, top + 2) : hole(5, top + 1));
-  if (level >= 5)
-    shapes.push(frame === "a" ? hole(10, top + 3) : hole(10, top + 4));
-  if (level >= 6)
-    shapes.push(frame === "a" ? hole(5, top + 5) : hole(6, top + 6));
+  // 콜라 속 거품은 좌우로 자리를 바꿈. 작으면 뭉개져서 안 보이니 크게
+  if (level >= 2) shapes.push(hole(isA ? 5.5 : 9, top + 1, 1.5));
+  if (level >= 4) shapes.push(hole(isA ? 8.5 : 5.5, top + 3, 2));
+  if (level >= 6) shapes.push(hole(isA ? 5.5 : 8.5, Math.min(top + 6, 12), 2));
   return shapes;
 }
 
@@ -119,7 +120,7 @@ function addIcon(name, description, code, shapes) {
 for (let level = 0; level <= LEVELS; level += 1) {
   addIcon(`cup-${level}`, `콜라 컵 ${level}/${LEVELS}`, FIRST_CODE + level, [
     cup(level),
-    straw,
+    straw(level),
   ]);
 }
 
@@ -130,7 +131,7 @@ for (const [index, frame] of ["a", "b"].entries()) {
       `cup-${level}-${frame}`,
       `콜라 컵 ${level}/${LEVELS} 거품 ${frame}`,
       FIRST_CODE + 0x10 * (index + 1) + level,
-      [cup(level), straw, ...bubbles(level, frame)],
+      [cup(level), straw(level), ...bubbles(level, frame)],
     );
   }
 }

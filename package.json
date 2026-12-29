@@ -2,9 +2,10 @@
   "name": "fizz-bar",
   "displayName": "Fizz Bar",
   "description": "타이핑하면 상태 표시줄의 콜라 컵이 차올라요",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "Dev-2A",
   "private": true,
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Dev-2A/fizz-bar.git"
@@ -230,7 +231,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "vscode:prepublish": "npm run check",
+    "package": "npx --yes @vscode/vsce@4 package"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
